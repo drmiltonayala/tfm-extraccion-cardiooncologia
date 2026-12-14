@@ -1,0 +1,1248 @@
+{
+  "version": "1.2",
+  "fecha": "2026-12-11",
+  "fuentes": [
+    "Diccionario_Variables (base de Milton, 82 variables): tipos y valores permitidos",
+    "Manual de Reglas de Extracción (Variables del proyecto 82 variables): definiciones",
+    "spec_21_oct_26.md, Catálogo normativo: categorías (solo referencia)"
+  ],
+  "estrategias": {
+    "cita_literal": "El valor está escrito tal cual en la nota.",
+    "calculo": "El valor sale de una operación aritmética sobre datos de la nota (regla de inferencia temporal).",
+    "inferencia": "Interpretación o asociación que el catálogo permite (p. ej., losartán -> ARA-II).",
+    "silencio": "La nota no dice nada: \"No\" (omisión clínica) o \"No_Disponible\" (ausencia absoluta)."
+  },
+  "campos_por_variable": [
+    "valor",
+    "estrategia",
+    "evidencia"
+  ],
+  "variables": [
+    {
+      "n": 1,
+      "nombre": "Fecha_Consulta",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "fecha",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Formato ISO 8601 (AAAA-MM-DD) o \"No_Disponible\"",
+      "definicion": "Definición operativa: Fecha de la evaluación clínica actual. Obligatorio convertir cualquier formato origen (ej. \"9 de septiembre de 2026\" o \"09/09/2026\") al estándar AAAA-MM-DD. Si el documento carece de fecha y es imposible deducirla, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Fecha (`str`). `AAAA-MM-DD` o `No_Disponible`. Fecha de la evaluación actual. \"9 de septiembre de 2026\" y \"09/09/2026\" se convierten a `2026-09-09`. Sin fecha y sin forma de deducirla: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 2,
+      "nombre": "ID_Paciente",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "texto",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Cadena de texto o \"No_Disponible\"",
+      "definicion": "Definición operativa: Identificador único del paciente. Si el texto no lo proporciona, registre \"No_Disponible\". *(Nota de arquitectura: el bloqueo de software por campo vacío es independiente de esta regla estricta de extracción).*",
+      "definicion_spec_referencia": "Alfanumérico (`str`). El modelo no lo lee. La fila de evaluación copia el identificador enviado en la solicitud. Un valor que el modelo invente se descarta. El bloqueo del guardado del expediente queda fuera de esta spec.",
+      "la_extrae_el_modelo": false
+    },
+    {
+      "n": 3,
+      "nombre": "Edad_Actual",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "entero",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número entero positivo o \"No_Disponible\"",
+      "definicion": "Definición operativa: Años cumplidos del paciente en la fecha de la consulta. Si el texto indica \"Paciente de 65 años\", registre 65. Si solo aporta la fecha de nacimiento y la fecha de la consulta, calcule aritméticamente los años cumplidos.",
+      "definicion_spec_referencia": "Entero. Entero positivo o `No_Disponible`. Años cumplidos en la fecha de la consulta. \"Paciente de 65 años\" registra `65`. Si solo hay fecha de nacimiento y fecha de consulta, se calculan los años cumplidos. El manual titula esta variable \"Edad actual\"; el identificador es `Edad_Actual`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 4,
+      "nombre": "Edad_Inicio_Terapia",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "entero",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número entero positivo o \"No_Disponible\"",
+      "definicion": "Definición operativa: Años cumplidos al recibir la primera dosis de cualquier tratamiento antineoplásico (quimioterapia, radioterapia, terapia dirigida, etc.). Si la edad actual es 60 años y el texto indica \"inició quimioterapia hace 2 años\", calcule aritméticamente y registre 58.",
+      "definicion_spec_referencia": "Entero. Entero positivo o `No_Disponible`. Edad al recibir la primera dosis de cualquier tratamiento antineoplásico. Consulta a los 60 e inicio \"hace 2 años\" registra `58`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 5,
+      "nombre": "Genero",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "categorica",
+      "valores_permitidos": [
+        "Masculino",
+        "Femenino",
+        "No_Disponible"
+      ],
+      "formato": "\"Masculino\", \"Femenino\", o \"No_Disponible\"",
+      "definicion": "Definición operativa: Género del paciente. Si no está explícito, infiéralo por concordancia gramatical (artículos o adjetivos). Por ejemplo, \"el paciente\" o \"descompensado\" registra \"Masculino\"; \"la paciente\" o \"evaluada\" registra \"Femenino\".",
+      "definicion_spec_referencia": "Categórico. `Masculino`, `Femenino` o `No_Disponible`. Si no está explícito, se infiere por concordancia: \"el paciente\" o \"descompensado\" es `Masculino`; \"la paciente\" o \"evaluada\" es `Femenino`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 6,
+      "nombre": "Tipo_Cancer",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "categorica",
+      "valores_permitidos": [
+        "Mama",
+        "Pulmon",
+        "Hematologico",
+        "Gastrointestinal",
+        "Genitourinario",
+        "Ginecologico",
+        "Otro",
+        "No_Disponible"
+      ],
+      "formato": "\"Mama\", \"Pulmon\", \"Hematologico\", \"Gastrointestinal\", \"Genitourinario\", \"Ginecologico\", \"Otro\", o \"No_Disponible\"",
+      "definicion": "Definición operativa: Clasificación general del tumor primario. Mapee el diagnóstico textual a las categorías cerradas: \"cáncer de seno\" registra \"Mama\"; \"leucemia\" o \"linfoma\" registra \"Hematologico\"; \"adenocarcinoma gástrico\" registra \"Gastrointestinal\". Sin diagnóstico oncológico, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Categórico. `Mama`, `Pulmon`, `Hematologico`, `Gastrointestinal`, `Genitourinario`, `Ginecologico`, `Otro` o `No_Disponible`. \"cáncer de seno\" es `Mama`; \"leucemia\" o \"linfoma\" es `Hematologico`; \"adenocarcinoma gástrico\" es `Gastrointestinal`. Sin diagnóstico oncológico: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 7,
+      "nombre": "Subtipo_Tumoral_De_Cancer_De_Mama",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "categorica",
+      "valores_permitidos": [
+        "Luminal",
+        "HER2+",
+        "Triple_Negativo",
+        "Otro",
+        "No_Disponible"
+      ],
+      "formato": "\"Luminal\", \"HER2+\", \"Triple_Negativo\", \"Otro\", \"No_Disponible\"",
+      "definicion": "Definición operativa: Subtipo biológico aplicable al cáncer de mama. Se clasifica así: Luminal: El texto indica \"luminal\" o reporta receptores hormonales positivos (estrógeno [RE] y/o progesterona [RP]) sin HER2 positivo. HER2+: El texto indica \"HER2 positivo\", \"HER2 enriquecido\", inmunohistoquímica 3+ o FISH/CISH positiva. *Regla de jerarquía:* Si el tumor es HER2 positivo y además tiene RE y/o RP positivo, la positividad HER2 arrastra la categoría. Triple_Negativo: El texto indica \"triple negativo\" o documenta ausencia de los tres marcadores (RE, RP y HER2 negativos). Reglas de Omisión/Exclusión: Si es un cáncer de mama sin esta información documentada, registre \"No_Disponible\". Si el paciente tiene cualquier otro tipo de cáncer distinto al de mama, registre \"Otro\".",
+      "definicion_spec_referencia": "Categórico. `Luminal`, `HER2+`, `Triple_Negativo`, `Otro` o `No_Disponible`. Aplica al cáncer de mama. `Luminal` si dice \"luminal\" o reporta RE y/o RP positivo sin HER2. `HER2+` si dice \"HER2 positivo\", \"HER2 enriquecido\", IHQ 3+ o FISH/CISH positiva (la positividad HER2 arrastra la categoría aunque haya RE/RP positivos). `Triple_Negativo` si dice \"triple negativo\" o RE, RP y HER2 son negativos. Cáncer de mama sin dato: `No_Disponible`. Otro tipo de cáncer: `Otro`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 8,
+      "nombre": "Estadio_Cancer",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "ordinal",
+      "valores_permitidos": [
+        "I",
+        "II",
+        "III",
+        "IV",
+        "No_Estadificable",
+        "No_Disponible"
+      ],
+      "formato": "\"I\", \"II\", \"III\", \"IV\", \"No_Estadificable\", \"No_Disponible\"",
+      "definicion": "Definición operativa: Estadio clínico o patológico del tumor al momento del diagnóstico o al inicio del tratamiento. Se clasifica así: Si el texto indica el número en romano o arábigo (ej. \"estadio 3\"), registre \"I\", \"II\", \"III\" o \"IV\". Si el texto no menciona número pero reporta \"enfermedad metastásica\" o \"metástasis a distancia\", registre \"IV\". Si la neoplasia no utiliza este sistema anatómico (ej. enfermedades hematológicas) o el texto indica que no se puede determinar, registre \"No_Estadificable\". Regla de Omisión: Si no hay ninguna mención al estadio, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Categórico ordinal. `I`, `II`, `III`, `IV`, `No_Estadificable` o `No_Disponible`. Romano o arábigo (\"estadio 3\" es `III`). \"Enfermedad metastásica\" o \"metástasis a distancia\" sin número es `IV`. Neoplasia que no usa este sistema, o texto que dice que no se puede determinar: `No_Estadificable`. Sin mención: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 9,
+      "nombre": "Fecha_Diagnostico_Cancer",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "fecha_parcial",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "AAAA-MM-DD, AAAA-MM, AAAA, o \"No_Disponible\"",
+      "definicion": "Definición operativa: Fecha de confirmación del diagnóstico oncológico *inicial*. Para evitar confundir el diagnóstico con la estadificación quirúrgica posterior al tratamiento, aplique esta jerarquía: 1. Prioridad 1 (Biopsia diagnóstica pre-tratamiento): Fecha textual de la biopsia inicial confirmatoria, siempre que sea anterior al inicio de la terapia. 2. Prioridad 2 (Ruta de imágenes pre-tratamiento): Fecha del primer estudio de imagen sospechoso o concluyente (ej. mamografía, ecografía, TAC, PET) que precedió y desencadenó el tratamiento. 3. Prioridad 3 (Inferencia matemática): Cálculo aritmético a partir de tiempos relativos (\"hace 2 años\") o edad de diagnóstico (\"Dx a los 66 años\"). Regla de Exclusión Post-Tratamiento: Tiene estrictamente prohibido registrar la fecha de una patología obtenida tras una cirugía (ej. mastectomía, resección) si el paciente ya había recibido quimioterapia previa (neoadyuvancia). Esta es una fecha de evaluación de respuesta, no de diagnóstico. Regla de Resolución de Conflictos: Las fechas de la ruta clínica pre-tratamiento anulan los cálculos matemáticos basados en la edad. Extraiga con el mayor detalle posible. Sin referencia: \"No_Disponible\".",
+      "definicion_spec_referencia": "Fecha parcial (`str`). `AAAA-MM-DD`, `AAAA-MM`, `AAAA` o `No_Disponible`. Fecha del diagnóstico inicial. Jerarquía estricta: 1\\) fecha de biopsia pre-tratamiento; 2\\) fecha del primer estudio de imagen sospechoso previo a la terapia (eco, TAC, PET); 3\\) cálculo por edad o tiempo relativo. Prohibido usar fechas de patologías quirúrgicas (por ejemplo mastectomía) que ocurren después de iniciar quimioterapia (neoadyuvancia). Las fechas de la ruta clínica pre-tratamiento anulan los cálculos por edad. Sin referencia: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 10,
+      "nombre": "Fecha_Inicio_Terapia",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "fecha_parcial",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "AAAA-MM-DD, AAAA-MM, AAAA, o \"No_Disponible\"",
+      "definicion": "Definición operativa: Fecha de inicio de la primera terapia antineoplásica (quimioterapia, radioterapia, inmunoterapia o terapia dirigida). Extraiga la fecha con el mayor detalle disponible en el texto y conviértala al formato ISO. Para tiempos relativos (ej. \"inició hace 6 meses\" o \"hace 2 años\"), calcule el valor aritméticamente a partir de la fecha de la consulta. Si no hay referencia temporal, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Fecha parcial (`str`). `AAAA-MM-DD`, `AAAA-MM`, `AAAA` o `No_Disponible`. Primera terapia antineoplásica (quimioterapia, radioterapia, inmunoterapia o terapia dirigida). \"Inició tratamiento hace 6 meses\" se calcula desde la fecha de consulta.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 11,
+      "nombre": "Fecha_Eco_Basal",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "fecha_parcial",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "AAAA-MM-DD, AAAA-MM, AAAA, o \"No_Disponible\"",
+      "definicion": "Definición operativa: Fecha del ecocardiograma basal. Si el paciente tiene múltiples ecocardiogramas previos al inicio del tratamiento oncológico, seleccione estrictamente el más reciente (el más cercano a la terapia). Extraiga la fecha con el mayor detalle disponible. Si no hay ningún ecocardiograma documentado antes del tratamiento, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Fecha parcial (`str`). `AAAA-MM-DD`, `AAAA-MM`, `AAAA` o `No_Disponible`. Si hay varios ecocardiogramas previos al inicio del tratamiento, se elige el más reciente. Sin ecocardiograma antes del tratamiento: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 12,
+      "nombre": "FEVI_Basal",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "decimal",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número decimal o \"No_Disponible\"",
+      "definicion": "Definición operativa: Fracción de Eyección del Ventrículo Izquierdo (FEVI) correspondiente *exclusivamente* al ecocardiograma de la Fecha_Eco_Basal. Registre únicamente el valor numérico. Si el texto reporta un rango (ej. \"50-55%\"), registre obligatoriamente el menor (50.0). Si indica símbolos (ej. \"~55%\" o \">50%\"), registre el número exacto (55.0 o 50.0). Si este estudio no reporta la FEVI, registre \"No_Disponible\", sin buscar el dato en otras fechas.",
+      "definicion_spec_referencia": "Decimal. Número o `No_Disponible`. FEVI del estudio de `Fecha_Eco_Basal`, solo el número. Un rango registra el menor (`50-55%` es `50.0`). \"\\~55%\" es `55.0` y \"\\>50%\" es `50.0`. Si ese estudio no reporta FEVI, no se busca en otra fecha.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 13,
+      "nombre": "SLG_Basal",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "decimal",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número decimal o \"No_Disponible\"",
+      "definicion": "Definición operativa: Medición del *Strain* Longitudinal Global (SLG) del ventrículo izquierdo correspondiente *exclusivamente* al ecocardiograma de la Fecha_Eco_Basal. Regla de signo: El SLG es siempre negativo. Si el texto lo reporta en positivo (ej. \"SLG del 19%\"), regístrelo obligatoriamente con signo negativo (-19.0). Si este estudio específico no incluye el SLG, registre \"No_Disponible\", sin buscar el dato en ecos previos.",
+      "definicion_spec_referencia": "Decimal. Número o `No_Disponible`. SLG del mismo estudio basal. Siempre negativo: \"SLG del 19%\" es `-19.0`. Si ese estudio no lo trae, no se busca en ecos previos.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 14,
+      "nombre": "Fecha_Eco_FEVI_Minima",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "fecha_parcial",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "AAAA-MM-DD, AAAA-MM, AAAA, o \"No_Disponible\"",
+      "definicion": "Definición operativa: Fecha del ecocardiograma de seguimiento (durante o después del tratamiento) que documenta la FEVI más baja. Extraiga la fecha con el mayor detalle disponible. Si no hay ecocardiogramas de seguimiento, registre \"No_Disponible\". Regla de desempate: Si hay empate en la FEVI más baja entre varios estudios, seleccione la fecha más antigua.",
+      "definicion_spec_referencia": "Fecha parcial (`str`). `AAAA-MM-DD`, `AAAA-MM`, `AAAA` o `No_Disponible`. Fecha del ecocardiograma de seguimiento (durante o después del tratamiento) con la FEVI más baja. Empate: la fecha más antigua. Sin seguimiento: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 15,
+      "nombre": "FEVI_Minima",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "decimal",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número decimal o \"No_Disponible\"",
+      "definicion": "Definición operativa: Valor más bajo de la FEVI documentado durante o después del tratamiento, correspondiente a la Fecha_Eco_FEVI_Minima. Si el texto reporta un rango (ej. \"45-50%\"), registre el valor menor (45.0). Si no hay estudios de seguimiento, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Decimal. Número o `No_Disponible`. FEVI del estudio de `Fecha_Eco_FEVI_Minima`. Un rango registra el menor. Sin seguimiento: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 16,
+      "nombre": "SLG_en_FEVI_Minima",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "decimal",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número decimal o \"No_Disponible\"",
+      "definicion": "Definición operativa: Medición del *Strain* Longitudinal Global (SLG) correspondiente *exclusivamente* al ecocardiograma de la Fecha_Eco_FEVI_Minima. Reglas de extracción: Debe registrarse siempre en negativo. Si este ecocardiograma específico no reporta el SLG, registre \"No_Disponible\", sin buscar el dato en otros estudios.",
+      "definicion_spec_referencia": "Decimal. Número o `No_Disponible`. SLG del estudio de `Fecha_Eco_FEVI_Minima`, siempre negativo. Si ese estudio no lo trae, no se toma de otro.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 17,
+      "nombre": "Fecha_Eco_SLG_Peor",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "fecha_parcial",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "AAAA-MM-DD, AAAA-MM, AAAA, o \"No_Disponible\"",
+      "definicion": "Definición operativa: Fecha del ecocardiograma de seguimiento que documenta el peor SLG (el valor más cercano a cero, ej. -12% es peor que -20%). Extraiga la fecha con el mayor detalle disponible. Si no hay estudios con SLG en el seguimiento, registre \"No_Disponible\". Regla de desempate: Si hay empate en el peor SLG, seleccione la fecha más antigua.",
+      "definicion_spec_referencia": "Fecha parcial (`str`). `AAAA-MM-DD`, `AAAA-MM`, `AAAA` o `No_Disponible`. Fecha del ecocardiograma de seguimiento con el peor SLG (el más cercano a cero; `-12` es peor que `-20`). Empate: la fecha más antigua. Sin SLG de seguimiento: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 18,
+      "nombre": "SLG_Peor",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "decimal",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número decimal o \"No_Disponible\"",
+      "definicion": "Definición operativa: Peor valor de SLG (el más cercano a cero) documentado durante o después del tratamiento, correspondiente a la Fecha_Eco_SLG_Peor. Reglas de extracción: Registre siempre en negativo. Si el texto lo reporta en positivo, conviértalo obligatoriamente a negativo. Si no hay mediciones de SLG en el seguimiento, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Decimal. Número o `No_Disponible`. Peor SLG (más cercano a cero) del estudio de `Fecha_Eco_SLG_Peor`, siempre negativo. Un reporte positivo se convierte a negativo. Sin mediciones: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 19,
+      "nombre": "FEVI_en_SLG_Peor",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "decimal",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número decimal o \"No_Disponible\"",
+      "definicion": "Definición operativa: Medición de la FEVI correspondiente *exclusivamente* al ecocardiograma de la Fecha_Eco_SLG_Peor. Reglas de extracción: Si el texto reporta un rango (ej. \"45-50%\"), registre el valor menor (45.0). Si este estudio específico no reporta la FEVI, registre \"No_Disponible\" sin buscar en otras fechas.",
+      "definicion_spec_referencia": "Decimal. Número o `No_Disponible`. FEVI del estudio de `Fecha_Eco_SLG_Peor`. Un rango registra el menor. Si ese estudio no reporta FEVI: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 20,
+      "nombre": "Peso",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "decimal",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Valor numérico positivo expresado en kilogramos o \"No_Disponible\"",
+      "definicion": "Definición operativa: Peso corporal actual del paciente (usualmente en triage, examen físico o antropometría). Reglas de extracción: Registre el valor numérico en kilogramos (kg). Si el texto reporta el peso explícitamente en libras (lb), conviértalo dividiendo el valor entre 2.2. Regla de Exclusión: Tiene estrictamente prohibido calcular o inferir el peso a partir del IMC y la talla. Si el peso no está documentado de forma directa, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Decimal (`float`). Número positivo (en kg) o `No_Disponible`. Peso actual. Si está explícito en libras, dividir entre 2.2. Prohibido inferir o calcular a partir del IMC y la talla. Sin registro directo: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 21,
+      "nombre": "Talla",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "decimal",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Valor numérico positivo expresado en metros o \"No_Disponible\"",
+      "definicion": "Definición operativa: Estatura corporal del paciente (usualmente en triage, examen físico o antropometría). Reglas de extracción: Registre el valor numérico obligatoriamente en metros (m). Si el texto reporta el valor en centímetros (ej. \"168 cm\" o \"168\"), conviértalo dividiendo entre 100 (1.68). Regla de Exclusión: Tiene estrictamente prohibido adivinar o inferir la talla a partir de otros datos (ej. IMC). Si no está explícitamente documentada, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Decimal (`float`). Número positivo (en metros) o `No_Disponible`. Estatura actual. Convertir cm a metros (\"168 cm\" es `1.68`). Prohibido inferir o calcular. Sin registro directo: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 22,
+      "nombre": "Indice_Masa_Corporal",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "decimal",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Valor numérico positivo expresado con hasta un decimal o \"No_Disponible\"",
+      "definicion": "Definición operativa: Índice de Masa Corporal (IMC o BMI) del paciente. Registre el valor exacto *solo* si está reportado explícitamente en el texto (usualmente en signos vitales o antropometría). Regla de Exclusión: Tiene estrictamente prohibido calcular el IMC matemáticamente a partir del peso y la talla. Si el valor no está escrito textualmente en la nota clínica, registre \"No_Disponible”.",
+      "definicion_spec_referencia": "Decimal (`float`). Número positivo (hasta un decimal) o `No_Disponible`. Extraer solo si está explícito en el texto. Prohibido calcularlo con peso y talla.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 23,
+      "nombre": "Presion_Arterial_Sistolica",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "entero",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número entero (típicamente entre 70 y 250) o \"No_Disponible\"",
+      "definicion": "Definición operativa: Valor de la presión arterial sistólica (el primer número o el valor superior en una lectura estándar, expresado en mmHg). Reglas de extracción: Si el texto reporta la presión de forma combinada (ej. \"120/80\" o \"120/80 mmHg\"), separe los valores y registre únicamente el componente sistólico (120). Si no hay reporte explícito, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Entero (`int`). Número o `No_Disponible`. Primer valor de la lectura de presión arterial. En \"120/80\" se registra `120`. Sin reporte: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 24,
+      "nombre": "Presion_Arterial_Diastolica",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "entero",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número entero (típicamente entre 40 y 130) o \"No_Disponible\"",
+      "definicion": "Definición operativa: Valor de la presión arterial diastólica (el segundo número o el valor inferior en una lectura estándar, expresado en mmHg). Reglas de extracción: Si el texto reporta la presión de forma combinada (ej. \"120/80\" o \"120/80 mmHg\"), separe los valores y registre únicamente el componente diastólico (80). Si no hay reporte explícito, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Entero (`int`). Número o `No_Disponible`. Segundo valor de la lectura de presión arterial. En \"120/80\" se registra `80`. Sin reporte: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 25,
+      "nombre": "Troponina_Elevada",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "categorica",
+      "valores_permitidos": [
+        "Si",
+        "No",
+        "Indeterminado",
+        "No_Disponible"
+      ],
+      "formato": "\"Si\", \"No\", \"Indeterminado\", \"No_Disponible\"",
+      "definicion": "Definición operativa: Interpretación clínica del valor de troponina (I o T) respecto al percentil 99 del laboratorio local. Reglas de extracción (Jerarquía estricta): Aplique el siguiente orden de prioridad: 1. Prioridad 1 (Textual): Si el texto califica el resultado explícitamente (\"positiva\", \"elevada\", \"alta\", \"anormal\" o \"curva de troponina\"), registre \"Si\". Si dice \"negativa\", \"normal\" o \"dentro de límites\", registre \"No\". 2. Prioridad 2 (Matemática con rango): Si reporta un número con el rango de referencia (ej. \"Troponina 45 [ref < 14]\"), registre \"Si\" si es mayor al límite, o \"No\" si es igual/menor. 3. Prioridad 3 (Número aislado): Si reporta únicamente un número (ej. \"Troponina 22\") sin calificarlo ni aportar rango, registre obligatoriamente \"Indeterminado\". 4. Prioridad 4 (Ausencia): Si no hay ninguna mención a la troponina, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Categórico. `Si`, `No`, `Indeterminado` o `No_Disponible`. En este orden: calificación textual (\"positiva\", \"elevada\", \"alta\", \"anormal\", \"curva de troponina\" es `Si`; \"negativa\", \"normal\", \"dentro de límites\" es `No`); número con rango de referencia (\"45 \\[ref \\< 14\\]\" es `Si` si supera el límite y `No` si no); número aislado sin rango es `Indeterminado`; sin mención es `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 26,
+      "nombre": "BNP_pg_ml",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "decimal",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número decimal o \"No_Disponible\"",
+      "definicion": "Definición operativa: Valor sérico del Péptido Natriurético Cerebral (BNP). Reglas de extracción: Registre el número exacto asumiendo equivalencia clínica (pg/mL y ng/L se registran igual). Si el reporte omite la unidad, extraiga el valor numérico. Si el valor tiene símbolos de desigualdad (ej. \"<10\" o \">400\"), omita el símbolo y registre únicamente el límite como decimal (10.0 o 400.0). Regla de Exclusión: Esta variable es *exclusiva* para BNP. Tiene estrictamente prohibido registrar valores de \"NT-proBNP\" aquí. Si no hay reporte de BNP, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Decimal (`float`). Número o `No_Disponible`. Solo BNP. `pg/mL` y `ng/L` se registran igual. Símbolos (\"\\<10\" o \"\\>400\") se registran como el límite exacto (`10.0` o `400.0`). Prohibido registrar NT-proBNP. Sin BNP: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 27,
+      "nombre": "NTproBNP_pg_ml",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "decimal",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número decimal o \"No_Disponible\"",
+      "definicion": "Definición operativa: Valor sérico del pro-péptido natriurético cerebral N-terminal (NT-proBNP). Reglas de extracción: Registre el número exacto (pg/mL y ng/L se registran igual). Si el valor incluye símbolos de desigualdad (ej. \"<15\" o \">35000\"), omita el símbolo y registre únicamente el límite como decimal (15.0 o 35000.0). Regla de Exclusión: Esta variable es *exclusiva* para NT-proBNP. Tiene estrictamente prohibido registrar valores de \"BNP\" (a secas) aquí. Si no hay reporte de NT-proBNP explícito, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Decimal (`float`). Número o `No_Disponible`. Valor exclusivo de NT-proBNP. Unidades `pg/mL` y `ng/L` se extraen igual. Símbolos (\"\\<15\" o \"\\>35000\") se registran como el límite exacto (`15.0` o `35000.0`). Prohibido registrar BNP. Sin reporte: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 28,
+      "nombre": "ECG_QTc_Maximo",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "entero",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Número entero (típicamente entre 300 y 650) o \"No_Disponible\"",
+      "definicion": "Definición operativa: Intervalo QT corregido (QTc) más largo documentado en toda la historia clínica, expresado en milisegundos (ms). Reglas de extracción: Si el paciente tiene múltiples electrocardiogramas (EKG), registre estrictamente el valor numérico más alto. Si el texto reporta un rango (ej. \"450-460 ms\"), registre obligatoriamente el límite superior (460). Si no hay reporte numérico de QTc, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Entero (`int`). Número o `No_Disponible`. QTc más alto (en ms) de todos los electrocardiogramas documentados. Un rango registra el límite superior (`450-460` es `460`). Sin reporte: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 29,
+      "nombre": "QTc_Prolongado_Mayor_480ms",
+      "categoria": "Demografía y clínica cuantitativa",
+      "lote": 1,
+      "tipo": "categorica",
+      "valores_permitidos": [
+        "Si",
+        "No",
+        "No_Disponible"
+      ],
+      "formato": "\"Si\", \"No\", \"No_Disponible\"",
+      "definicion": "Definición operativa: Bandera clínica (*flag*) que indica si el paciente presentó en algún momento un intervalo QTc de alto riesgo (≥ 480 ms). Reglas de extracción (Jerarquía estricta): Aplique el siguiente orden: 1. Prioridad 1 (Numérica): Si existe un valor en la variable ECG_QTc_Maximo, registre \"Si\" si es ≥ 480. Registre \"No\" si es < 480. 2. Prioridad 2 (Textual Anormal): Si no hay número, pero el texto menciona \"QTc > 480 ms\", \"QTc prolongado mayor a 480\" o \"QT largo patológico\", registre \"Si\". 3. Prioridad 3 (Textual Normal): Si no hay número, pero todos los reportes indican \"QTc normal\" o \"EKG dentro de límites normales\", registre \"No\". 4. Prioridad 4 (Ausencia): Si no hay mención al EKG o al intervalo QT, registre \"No_Disponible\".",
+      "definicion_spec_referencia": "Categórico. `Si`, `No` o `No_Disponible`. Jerarquía: 1\\) numérica: si `ECG_QTc_Maximo` es mayor o igual a 480 es `Si`; si es menor a 480 es `No`. 2\\) Textual: \"QTc \\> 480\" o \"QT largo patológico\" es `Si`. 3\\) Normalidad: \"QTc normal\" en todos los reportes es `No`. 4\\) Sin mención de EKG/QT: `No_Disponible`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 30,
+      "nombre": "Enfermedad_Cerebrovascular_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedentes personales de eventos cerebrovasculares. Criterios de inclusión: Registre \"Si\" si se documenta: accidente cerebrovascular (ACV), enfermedad cerebrovascular (ECV), ictus, infarto cerebral, isquemia cerebral, derrame cerebral, hemorragia intracraneal no traumática, ataque isquémico transitorio (AIT) o TIA. Regla de Omisión Clínica: Registre \"No\" tanto si el texto niega explícitamente el antecedente como si hay silencio clínico absoluto sobre el tema (lo que no está explícitamente escrito se asume ausente).",
+      "definicion_spec_referencia": "`Si` ante ACV, ECV, ictus, infarto cerebral, isquemia cerebral, derrame cerebral, hemorragia intracraneal no traumática, AIT o TIA. Negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 31,
+      "nombre": "Enfermedad_Arterial_Periferica_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedentes personales de enfermedad arterial periférica (EAP). Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: enfermedad arterial periférica (EAP), arteriopatía periférica, isquemia crónica de miembros inferiores, revascularización periférica (bypass, stent o angioplastia en piernas) o amputaciones de origen isquémico/vascular. Regla de Omisión Clínica: Registre \"No\" tanto si el texto niega explícitamente el antecedente como si hay silencio clínico absoluto sobre el tema (lo que no está explícitamente escrito se asume ausente).",
+      "definicion_spec_referencia": "`Si` ante enfermedad arterial periférica, EAP, arteriopatía periférica, isquemia crónica de miembros inferiores, revascularización periférica (bypass, stent o angioplastia de piernas) o amputación isquémica. Negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 32,
+      "nombre": "Enfermedad_Coronaria_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedentes personales de enfermedad coronaria o cardiopatía isquémica. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: infarto agudo de miocardio (IAM), enfermedad coronaria, cardiopatía isquémica, síndrome coronario agudo, o revascularización coronaria (angioplastia con stent, cirugía de bypass/derivación aortocoronaria/CABG). Regla de Omisión Clínica: Registre \"No\" tanto si el texto niega explícitamente el antecedente como si hay silencio clínico absoluto sobre el tema (lo que no está explícitamente escrito se asume ausente).",
+      "definicion_spec_referencia": "`Si` ante infarto agudo de miocardio, enfermedad coronaria, cardiopatía isquémica, síndrome coronario agudo o revascularización coronaria (stent o puente aortocoronario). Negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 33,
+      "nombre": "Taquicardia_Ventricular_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedentes personales de taquicardia ventricular. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: taquicardia ventricular (TV), taquicardia ventricular sostenida (TVS), taquicardia ventricular no sostenida (TVNS) o arritmias ventriculares malignas. Regla de Omisión Clínica: Registre \"No\" tanto si el texto niega explícitamente el antecedente como si hay silencio clínico absoluto sobre el tema (lo que no está explícitamente escrito se asume ausente).",
+      "definicion_spec_referencia": "`Si` ante taquicardia ventricular (TV/TVS/TVNS) o arritmias ventriculares malignas. Negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 34,
+      "nombre": "Estenosis_Aortica_Severa",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de enfermedad valvular aórtica clasificada específicamente en grado severo o crítico. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: estenosis aórtica severa, estenosis aórtica crítica, estenosis valvular aórtica grave o EAo severa. Reglas de Exclusión y Omisión: Registre \"No\" si se documentan grados menores (leve, moderada) o \"esclerosis aórtica\". Aplique la Regla de Omisión Clínica registrando \"No\" ante la negación explícita de la patología o ante el silencio clínico absoluto.",
+      "definicion_spec_referencia": "`Si` solo ante estenosis aórtica severa, crítica o grave, o \"EAo severa\". Leve, moderada o esclerosis aórtica es `No`. Negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 35,
+      "nombre": "Insuficiencia_Aortica_Severa",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de insuficiencia (o regurgitación) valvular aórtica clasificada específicamente en grado severo o crítico. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: insuficiencia aórtica severa, regurgitación aórtica severa, insuficiencia aórtica crítica, insuficiencia aórtica grave, IAo severa o IAo grave. Reglas de Exclusión y Omisión: Registre \"No\" si se documentan grados menores (leve, moderada, trivial o traza). Aplique la Regla de Omisión Clínica registrando \"No\" ante la negación explícita de la patología o ante el silencio clínico absoluto.",
+      "definicion_spec_referencia": "`Si` solo ante insuficiencia o regurgitación aórtica severa, crítica o grave, o \"IAo severa\" / \"IAo grave\". Leve, moderada, trivial o traza es `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 36,
+      "nombre": "Estenosis_Mitral_Severa",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de enfermedad valvular mitral clasificada específicamente en grado severo o crítico. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: estenosis mitral severa, estenosis mitral crítica, estenosis valvular mitral grave o EM severa. Reglas de Exclusión y Omisión: Registre \"No\" si se documentan grados menores (leve, moderada). Aplique la Regla de Omisión Clínica registrando \"No\" ante la negación explícita de la patología o ante el silencio clínico absoluto.",
+      "definicion_spec_referencia": "`Si` solo ante estenosis mitral severa, crítica o grave, o \"EM severa\". Leve o moderada es `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 37,
+      "nombre": "Insuficiencia_Mitral_Severa",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de insuficiencia (o regurgitación) valvular mitral clasificada específicamente en grado severo o crítico. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: insuficiencia mitral severa, regurgitación mitral severa, insuficiencia mitral crítica, insuficiencia mitral grave, IM severa o IM grave. Reglas de Exclusión y Omisión: Registre \"No\" si se documentan grados menores (leve, moderada, trivial o traza). Aplique la Regla de Omisión Clínica registrando \"No\" ante la negación explícita de la patología o ante el silencio clínico absoluto.",
+      "definicion_spec_referencia": "`Si` solo ante insuficiencia o regurgitación mitral severa, crítica o grave, o \"IM severa\" / \"IM grave\". Leve, moderada, trivial o traza es `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 38,
+      "nombre": "Valvulopatia_Derecha_Severa",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de patología valvular del corazón derecho (tricúspide o pulmonar) clasificada específicamente en grado severo, masivo o torrencial. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: insuficiencia o estenosis tricúspide/pulmonar severa, regurgitación masiva o torrencial, IT severa, IP severa, ET severa o EP severa. Reglas de Exclusión y Omisión: Registre \"No\" si se documentan grados menores (leve, moderada, fisiológica o traza). Aplique la Regla de Omisión Clínica registrando \"No\" ante la negación explícita de la patología o ante el silencio clínico absoluto.",
+      "definicion_spec_referencia": "`Si` ante afección severa, masiva o torrencial de la válvula tricúspide o pulmonar, incluidos \"IT severa\", \"IP severa\", \"ET severa\" y \"EP severa\". Leve, moderada, fisiológica o traza es `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 39,
+      "nombre": "Fibrilacion_Auricular_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedentes personales de fibrilación auricular o flutter (aleteo) auricular. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: fibrilación auricular (FA, AC x FA), flutter auricular o aleteo auricular, independientemente de su patrón temporal (paroxística, persistente, permanente, crónica o *de novo*). Regla de Omisión Clínica: Registre \"No\" tanto si el texto niega explícitamente el antecedente como si hay silencio clínico absoluto sobre el tema (lo que no está explícitamente escrito se asume ausente).",
+      "definicion_spec_referencia": "`Si` ante fibrilación auricular o flutter auricular, en cualquier patrón temporal. Negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 40,
+      "nombre": "Angina_Pecho_Estable_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia del síntoma clínico de angina de pecho estable. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: \"angina estable\", \"angina de esfuerzo\", o si se clasifica el síntoma con la escala CCS en grados activos (ej. Angina CCS 1, 2, 3, 4 o en romanos CCS I, II, III, IV). Reglas de Exclusión y Omisión: Registre \"No\" si el texto reporta explícitamente \"Angina CCS 0\", \"sin angina\", \"niega angina\" o describe al paciente como \"asintomático cardiovascular\". Aplique la Regla de Omisión Clínica registrando \"No\" ante el silencio clínico absoluto sobre el síntoma.",
+      "definicion_spec_referencia": "`Si` ante \"angina estable\", \"angina de esfuerzo\" o CCS I a IV. \"CCS 0\", \"sin angina\", \"niega angina\" o paciente asintomático cardiovascular es `No`. Silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 41,
+      "nombre": "Falla_Cardiaca_Cardiomiopatia_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedentes personales de insuficiencia cardíaca o cardiomiopatía documentados antes o durante la evaluación oncológica. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: insuficiencia o falla cardíaca (cualquier fenotipo: FEVI-r, FEVI-p, ICC, ICA), miocardiopatía o cardiomiopatía (cualquier etiología: dilatada, hipertrófica, restrictiva, isquémica, etc.), disfunción ventricular (izquierda o derecha) o *cor pulmonale*. Regla de Omisión Clínica: Registre \"No\" tanto si el texto niega explícitamente el antecedente como si hay silencio clínico absoluto sobre el tema (lo que no está explícitamente escrito se asume ausente).",
+      "definicion_spec_referencia": "`Si` ante insuficiencia o falla cardíaca en cualquier fenotipo, miocardiopatía o cardiomiopatía de cualquier etiología, disfunción ventricular o cor pulmonale, antes o durante la evaluación para la terapia oncológica. Negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 42,
+      "nombre": "Sedentarismo_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia documentada de inactividad física o estilo de vida sedentario. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: sedentarismo, estilo de vida sedentario, inactividad física, \"no realiza ejercicio\" o desacondicionamiento físico. Reglas de Exclusión y Omisión: Registre \"No\" si el texto documenta que el paciente realiza actividad física o ejercicio regular. Aplique la Regla de Omisión Clínica registrando \"No\" ante la negación explícita del sedentarismo o ante el silencio clínico absoluto sobre sus hábitos.",
+      "definicion_spec_referencia": "`Si` ante sedentarismo, inactividad física, \"no realiza ejercicio\" o desacondicionamiento. Actividad física regular, negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 43,
+      "nombre": "HTA_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de hipertensión arterial (HTA), ya sea por antecedente clínico documentado o por tratamiento farmacológico activo. Criterios de inclusión: Registre \"Si\" si la historia clínica menciona explícitamente el antecedente de hipertensión arterial, HTA, o el uso de medicación antihipertensiva como diagnóstico de base. *Nota:* No se evalúan mediciones aisladas de presión arterial para validar esta variable, solo el antecedente textual. Regla de Omisión Clínica: Registre \"No\" tanto si el texto niega explícitamente el antecedente como si hay silencio clínico absoluto sobre el tema (lo que no está explícitamente escrito se asume ausente).",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante antecedente clínico de hipertensión arterial (HTA) o tratamiento farmacológico activo. No hay umbral de presión ni lista de fármacos. Silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 44,
+      "nombre": "Diabetes_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de Diabetes Mellitus, ya sea por antecedente clínico, tratamiento farmacológico activo o hallazgos de laboratorio. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: el antecedente de diabetes (DM, DM1, DM2), el uso de medicación antidiabética, o si se reporta un valor de Hemoglobina Glicosilada (HbA1c) estrictamente mayor a 6.5%. Regla de Omisión Clínica: Registre \"No\" tanto si el texto niega explícitamente el antecedente como si hay silencio clínico absoluto sobre el tema (lo que no está explícitamente escrito se asume ausente).",
+      "definicion_spec_referencia": "`Si` o `No`. Diabetes (DM/DM1/DM2) por antecedente, tratamiento farmacológico activo o HbA1c estrictamente mayor a 6.5%. El silencio sigue la omisión clínica.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 45,
+      "nombre": "Dislipidemia_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de alteración en el metabolismo de los lípidos, ya sea por antecedente clínico documentado, tratamiento farmacológico activo o hallazgos patológicos en laboratorios. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: el antecedente de dislipidemia (o hipercolesterolemia/hiperlipidemia), el uso de medicación hipolipemiante, o si el laboratorio actual reporta un Colesterol Total mayor o igual a 200 mg/dL (≥200). Reglas de Exclusión y Omisión: *Exclusión de fracciones lipídicas:* No utilice valores alterados de LDL, HDL o triglicéridos para inferir y marcar esta variable; el criterio numérico es exclusivo del Colesterol Total. Aplique la Regla de Omisión Clínica registrando \"No\" ante la negación explícita del antecedente o el silencio clínico absoluto.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante antecedente, tratamiento farmacológico activo o colesterol total mayor o igual a 200 mg/dL. No se usan LDL, HDL ni triglicéridos. Silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 46,
+      "nombre": "Enfermedad_Renal_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de Enfermedad Renal Crónica (ERC) o disfunción renal significativa, ya sea por antecedente clínico documentado o por hallazgos en paraclínicos. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: el antecedente de enfermedad renal crónica (ERC), insuficiencia renal crónica (IRC), nefropatía crónica, falla renal, o el estar en terapia de reemplazo renal/diálisis. También registre \"Si\" si el reporte de laboratorio documenta un valor de Tasa de Filtración Glomerular (TFG, eGFR, VFG o depuración/aclaramiento de creatinina) estrictamente menor a 60 mL/min/1.73m² (<60). Regla de Omisión Clínica: Registre \"No\" tanto si el texto niega explícitamente el antecedente (y tiene TFG ≥ 60) como si hay silencio clínico absoluto sobre el tema (lo que no está explícitamente escrito se asume ausente).",
+      "definicion_spec_referencia": "`Si` o `No`. Antecedente de enfermedad renal crónica, insuficiencia renal crónica, nefropatía crónica, falla renal o diálisis, o una tasa de filtración glomerular (TFG/eGFR/VFG/depuración de creatinina) estrictamente menor a 60 mL/min/1.73 m². Silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 47,
+      "nombre": "Obesidad_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de obesidad clínica, ya sea por diagnóstico explícito en los antecedentes o por mediciones antropométricas. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: el diagnóstico de obesidad (en cualquiera de sus grados), \"paciente obeso/a\", obesidad mórbida, o si en el examen físico se reporta un Índice de Masa Corporal (IMC o BMI) mayor o igual a 30 kg/m² (≥30). Reglas de Exclusión y Omisión: *No calcular el IMC:* El extractor no debe calcular matemáticamente el IMC utilizando el peso y la talla; solo debe extraer el dato si el número o el diagnóstico están explícitamente escritos en el texto. Aplique la Regla de Omisión Clínica registrando \"No\" ante la negación explícita o el silencio clínico absoluto.",
+      "definicion_spec_referencia": "`Si` o `No`. Diagnóstico de obesidad, en cualquier grado, o IMC escrito mayor o igual a 30\\. El IMC no se calcula para satisfacer esta variable. Silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 48,
+      "nombre": "Tabaquismo_Activo",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "categorica",
+      "valores_permitidos": [
+        "Si",
+        "No",
+        "Exfumador"
+      ],
+      "formato": "\"Si\", \"No\", \"Exfumador\"",
+      "definicion": "Definición operativa: Estado del paciente frente al consumo de tabaco o cigarrillo, diferenciando estrictamente el hábito actual del pasado. Criterios de clasificación (Mutuamente excluyentes): Registro \"Si\" (Hábito actual): Registre \"Si\" *únicamente* si se documenta consumo en tiempo presente (ej. fumador activo, fuma actualmente, tabaquismo positivo, consumo de cigarrillo actual). Registro \"Exfumador\" (Hábito pasado): Registre \"Exfumador\" si el texto documenta explícitamente el cese del hábito o consumo en el pasado (ej. exfumador, tabaquismo suspendido, historia de tabaquismo previo), independientemente de qué tan pesado haya sido el consumo en ese momento. Registro \"No\" (Negación u Omisión): Registre \"No\" si el texto niega el hábito (ej. nunca ha fumado, no fumador, niega tabaquismo). Aplique la Regla de Omisión Clínica registrando \"No\" ante el silencio clínico absoluto sobre los hábitos tóxicos.",
+      "definicion_spec_referencia": "`Si`, `No` o `Exfumador`. `Si` solo ante consumo actual o presente (fumador activo o positivo). `Exfumador` ante cualquier registro de consumo pasado o cese del hábito (exfumador o suspendido), sin importar la carga. Negación (\"nunca fumó\" o \"no fumador\") o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 49,
+      "nombre": "Alcoholismo_Activo",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "categorica",
+      "valores_permitidos": [
+        "Si",
+        "No",
+        "Exalcoholismo"
+      ],
+      "formato": "\"Si\", \"No\", \"Exalcoholismo\"",
+      "definicion": "Definición operativa: Presencia de consumo patológico, abuso de alcohol o etilismo crónico en el paciente, diferenciando el hábito activo, el cesado y el no patológico. Criterios de clasificación (Mutuamente excluyentes): Registro \"Si\" (Consumo problemático actual): Registre \"Si\" *únicamente* si se documenta explícitamente un consumo patológico en tiempo presente (ej. alcoholismo activo, etilismo crónico, bebedor pesado, abuso de alcohol, embriaguez habitual). Registro \"Exalcoholismo\" (Cese del hábito patológico): Registre \"Exalcoholismo\" si el texto documenta el cese definitivo en un paciente con antecedente de etilismo (ej. exalcohólico, exetilista, alcoholismo suspendido). Registro \"No\" (Consumo social, negación u omisión): Registre \"No\" si el texto dice \"abstemio\", \"niega alcoholismo\", o *crucialmente* si describe un consumo \"social\" u \"ocasional\" (que no clasifica como abuso). Aplique la Regla de Omisión Clínica registrando \"No\" ante el silencio absoluto sobre el consumo de licor.",
+      "definicion_spec_referencia": "`Si`, `No` o `Exalcoholismo`. `Si` solo ante consumo problemático actual (alcoholismo activo, etilismo crónico, bebedor pesado o abuso). `Exalcoholismo` si se documenta cese explícito (exalcohólico o exetilista). Consumo social u ocasional, abstemio, negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 50,
+      "nombre": "Trombosis_Venosa_TEP",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedentes personales de enfermedad tromboembólica venosa (ETV), abarcando eventos de trombosis venosa profunda (TVP) o tromboembolismo pulmonar (TEP). Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: trombosis venosa profunda (TVP), tromboembolismo pulmonar (TEP), embolia pulmonar, o trombosis venosas de localización inusual (ej. mesentérica, cerebral o profunda de extremidades superiores). Regla de Omisión Clínica: Registre \"No\" tanto si el texto niega explícitamente estos eventos como si hay silencio clínico absoluto sobre el tema (lo que no está explícitamente escrito se asume ausente).",
+      "definicion_spec_referencia": "`Si` o `No`. Trombosis venosa profunda, tromboembolismo o embolia pulmonar, o trombosis venosa de sitio inusual. Negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 51,
+      "nombre": "Exposicion_Previa_Antraciclinas",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedente histórico de quimioterapia con antraciclinas o antracenodionas administrado en el pasado (ya sea por otro cáncer o por una línea de tratamiento anterior en caso de recidiva). Criterios de inclusión: Registre \"Si\" si se documenta el uso *histórico o previo* de: doxorrubicina (adriamicina), epirrubicina, daunorrubicina, idarrubicina, mitoxantrona, o esquemas históricos que las contengan (AC, FAC, FEC, CHOP, ABVD). Regla de Exclusión Temporal (CRÍTICO): No evalúe el plan de tratamiento *actual* del paciente. Si el paciente va a recibir o está recibiendo antraciclinas para su cáncer actual, esto NO cumple el criterio de \"exposición previa\". Utilice las fechas de diagnóstico o de inicio de la terapia actual como referencia para garantizar que la antraciclina corresponde a un evento oncológico del pasado estrictamente finalizado. Reglas de Omisión Clínica: Registre \"No\" si es el primer diagnóstico oncológico del paciente (paciente *naive* a tratamiento), si se especifica que la quimioterapia pasada fue libre de antraciclinas, o ante el silencio clínico absoluto sobre tratamientos oncológicos pasados",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante exposición histórica o previa (línea anterior o cáncer pasado) a antraciclinas (doxorrubicina, epirrubicina, daunorrubicina, idarrubicina, mitoxantrona, o esquemas AC, FAC, FEC, CHOP o ABVD). Ignorar el esquema de tratamiento actual. Primer diagnóstico oncológico (paciente naive), esquema previo libre de antraciclinas, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 52,
+      "nombre": "Toxicidad_Previa_Trastuzumab",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedente histórico de cardiotoxicidad, disfunción ventricular o falla cardíaca secundaria *exclusivamente* al uso previo de Trastuzumab (Herceptin). Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: cardiotoxicidad/toxicidad por Trastuzumab o Herceptin, o si se reporta la suspensión, interrupción o retraso de un esquema previo de este fármaco debido a caída de la FEVI, falla cardíaca o alteraciones ecocardiográficas. Reglas de Exclusión y Omisión: Registre \"No\" en cualquiera de estos cuatro escenarios: 1) Buena tolerancia (recibió el fármaco en el pasado sin alteraciones cardiovasculares). 2) Toxicidad por *otros* fármacos (ej. antraciclinas, anti-VEGF). 3) Paciente que nunca ha recibido Trastuzumab. 4) Aplicación de la Regla de Omisión Clínica (negación explícita o silencio clínico absoluto sobre este antecedente).",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante antecedente de cardiotoxicidad o falla cardíaca por trastuzumab (Herceptin), o suspensión de un esquema previo por caída de FEVI o alteración ecocardiográfica. Ignorar toxicidad por otros fármacos. Exposición previa con buena tolerancia, nunca haberlo recibido, negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 53,
+      "nombre": "Antraciclinas_Antes_De_HER2",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "categorica",
+      "valores_permitidos": [
+        "Secuencial",
+        "Concurrente",
+        "No"
+      ],
+      "formato": "\"Secuencial\", \"Concurrente\", \"No\"",
+      "definicion": "Definición operativa: Relación temporal entre la administración de antraciclinas y terapias dirigidas contra HER2 dentro del plan de tratamiento oncológico. Criterios de clasificación (Mutuamente excluyentes): Registro \"Secuencial\": Registre \"Secuencial\" si el plan indica textualmente (ej. \"AC seguido de TH\") o si las fechas de los ciclos documentan que las antraciclinas se administraron en meses/semanas previas al inicio de la terapia anti-HER2 dentro del mismo esquema. Incluye si recibe antraciclinas pero sin anti-HER2. Registro \"Concurrente\": Registre \"Concurrente\" si el texto documenta administración simultánea o si las fechas de aplicación de ambos fármacos coinciden en los mismos ciclos. Registro \"No\" (Esquemas libres de antraciclinas u Omisión): Registre \"No\" si el esquema oncológico actual incluye anti-HER2 pero excluye las antraciclinas (ej. esquemas TCH, monoterapia). Aplique la Regla de Omisión Clínica registrando \"No\" si hay silencio absoluto sobre el uso de antraciclinas en el plan.",
+      "definicion_spec_referencia": "`Secuencial`, `Concurrente` o `No`. `Secuencial` si las antraciclinas preceden al anti-HER2 en el mismo esquema: explícito como \"AC seguido de TH\", o deducido por fechas de ciclos que documentan que las antraciclinas se administraron en meses o semanas previas al inicio de la terapia anti-HER2 dentro del mismo esquema. an `Concurrente` si se administran simultáneamente, de forma explícita o por coincidencia de fechas en los ciclos. Esquema anti-HER2 sin antraciclinas (por ejemplo TCH), o silencio sobre antraciclinas: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 54,
+      "nombre": "Radioterapia_Torax_Mediastino_Previa",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedente histórico de haber recibido radioterapia dirigida anatómicamente a la pared torácica izquierda o al mediastino, antes del inicio del tratamiento oncológico actual. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente en los antecedentes: radioterapia de mama izquierda, RT torácica/hemitórax izquierdo, irradiación de pared costal izquierda, radioterapia mediastinal, o irradiación en manto (típica en linfomas). Reglas de Exclusión y Omisión: *Exclusión Anatómica:* Registre \"No\" si la radioterapia fue exclusiva de la mama/hemitórax derecho (sin compromiso mediastinal), o si fue dirigida a otras regiones (pélvica, craneal, extremidades, etc.). *Regla de Omisión Clínica:* Registre \"No\" ante la negación explícita del antecedente de radioterapia o ante el silencio clínico absoluto sobre este tratamiento en el pasado",
+      "definicion_spec_referencia": "`Si` o `No`. Radioterapia previa de mama izquierda, hemitórax izquierdo, pared costal izquierda, mediastino o manto. Mama derecha exclusiva, sin mediastino, es `No`. Otras regiones, negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 55,
+      "nombre": "Hipertension_Pulmonar_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de hipertensión pulmonar, ya sea por antecedente clínico documentado o por medición ecocardiográfica no invasiva (basado en criterios HFA-ICOS). Criterios de inclusión: Registre \"Si\" si se cumple al menos una de las siguientes vías: *Vía Clínica:* Diagnóstico explícito de hipertensión pulmonar (HTP, HAP) o *cor pulmonale*. *Vía Ecocardiográfica:* Reporte de Presión Sistólica de la Arteria Pulmonar (PSAP o PAPs) en reposo mayor o igual a 35 mmHg (≥35). Regla de Omisión Clínica: Registre \"No\" si se niega explícitamente el antecedente y el ecocardiograma (si lo hay) reporta una PSAP estrictamente menor a 35 mmHg (o \"normal\"). También asuma \"No\" ante el silencio clínico absoluto sobre patología hemodinámica derecha y ausencia de un valor de PSAP en el texto.",
+      "definicion_spec_referencia": "`Si` o `No`. Diagnóstico de hipertensión pulmonar, HTP, HAP o cor pulmonale, o PSAP en reposo mayor o igual a 35 mmHg. Negación con PSAP menor de 35, o silencio sin PSAP: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 56,
+      "nombre": "Trombosis_Arterial_asociado_con_TKI",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedente histórico de un evento oclusivo o trombótico del lecho arterial (coronario, cerebral, periférico o mesentérico) concurrente o secundario a la exposición a un Inhibidor de Tirosina Quinasa (TKI). Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: toxicidad vascular por TKI (ej. trombosis/infarto asociado a Ponatinib, Nilotinib, Dasatinib, Bosutinib o Imatinib), o un evento isquémico arterial agudo (ACV isquémico, AIT, IAM, isquemia arterial de extremidades) que obligó a suspender, reducir la dosis o interrumpir el TKI. Reglas de Exclusión y Omisión: *Exclusión por Temporalidad (CRÍTICO):* Registre \"No\" si el paciente tiene historia de un infarto (IAM) o derrame (ACV) que ocurrió *antes* del diagnóstico oncológico y del inicio del TKI. Esta variable exige un nexo temporal documentado durante el tratamiento hematológico/oncológico. *Regla de Omisión Clínica:* Registre \"No\" ante la negación explícita de toxicidad vascular, si el paciente nunca ha recibido un TKI, o si hay silencio clínico absoluto sobre eventos isquémicos arteriales durante su tratamiento.",
+      "definicion_spec_referencia": "`Si` o `No`. Evento arterial oclusivo concurrente o secundario a un TKI (ponatinib, nilotinib, dasatinib, bosutinib o imatinib), o un evento isquémico arterial que obligó a suspender o reducir ese TKI. Un infarto o ACV anterior al cáncer y al TKI no se marca aquí. Negación, nunca haber recibido un TKI, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 57,
+      "nombre": "Cardiotoxicidad_Previa_Inhibidor_Proteasoma",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedente histórico de toxicidad cardiovascular severa (típicamente insuficiencia cardíaca, caída de la FEVI, o crisis hipertensiva) inducida por un Inhibidor del Proteasoma (IP). Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: cardiotoxicidad por inhibidor del proteasoma, toxicidad por Carfilzomib, falla cardíaca por Bortezomib; o si el texto documenta que el paciente requirió suspensión, reducción de dosis o interrupción de un esquema previo con Carfilzomib, Bortezomib o Ixazomib debido a un evento adverso cardiovascular. Reglas de Exclusión y Omisión: *Exclusión por Tolerancia:* Registre \"No\" si el paciente recibió un inhibidor del proteasoma en el pasado y el texto especifica que lo finalizó con \"buena tolerancia\" o sin complicaciones cardiovasculares. *Regla de Omisión Clínica:* Registre \"No\" si se niega explícitamente este antecedente, si el paciente nunca ha recibido estos tratamientos (es decir, es virgen/naive a inhibidores del proteasoma), o si hay un silencio clínico absoluto sobre el tema.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante antecedente de cardiotoxicidad, falla cardíaca o crisis hipertensiva por un inhibidor del proteasoma (carfilzomib, bortezomib o ixazomib), o si un evento cardiovascular obligó a suspender o reducir dicho fármaco. Exposición previa con buena tolerancia, nunca haber recibido el tratamiento (paciente naive), negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 58,
+      "nombre": "Toxicidad_CV_Previa_Inmunomodulador",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Antecedente histórico de un evento cardiovascular adverso (predominantemente tromboembólico o isquémico) inducido por un fármaco inmunomodulador (IMiD). Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: toxicidad cardiovascular por inmunomodulador, trombosis asociada a Lenalidomida, o evento adverso por Talidomida/Pomalidomida. También registre \"Si\" si se documenta un evento tromboembólico venoso (ej. TVP/TEP) o isquémico arterial ocurrido durante un tratamiento previo con IMiDs (Lenalidomida, Talidomida o Pomalidomida) que obligó a suspender o modificar la terapia. Reglas de Exclusión y Omisión: Registre \"No\" si el paciente recibió estos fármacos en el pasado sin presentar eventos trombóticos o isquémicos (buena tolerancia). Aplique la Regla de Omisión Clínica registrando \"No\" si se niega explícitamente esta toxicidad, si el paciente nunca ha recibido IMiDs (paciente *naive*), o ante el silencio clínico absoluto sobre el tema.",
+      "definicion_spec_referencia": "`Si` o `No`. Evento tromboembólico o isquémico durante lenalidomida, talidomida o pomalidomida que obligó a suspender o modificar el tratamiento. Sin esa toxicidad, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 59,
+      "nombre": "Historia_Familiar_Trombofilia",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de alteraciones genéticas procoagulantes o un patrón hereditario de eventos trombóticos, documentado estrictamente en la sección de Antecedentes Familiares. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente alguna de estas dos vías en los familiares: *Diagnóstico genético explícito:* Trombofilia familiar, Mutación del Factor V de Leiden, Mutación de la protrombina (G20210A), Deficiencia de Proteína C, Proteína S o Antitrombina III, o Síndrome Antifosfolípido familiar. *Subrogado clínico:* Antecedentes familiares de trombosis, o documentación de TVP/TEP en familiares de primer grado (padres, hermanos, hijos). Reglas de Exclusión y Omisión: Registre \"No\" si en los antecedentes familiares solo se reportan enfermedades no relacionadas (ej. hipertensión, diabetes, cáncer familiar sin trombosis). Aplique la Regla de Omisión Clínica registrando \"No\" ante la negación explícita de historia familiar trombótica o el silencio clínico absoluto en esta sección",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante antecedente familiar explícito de trombofilia (factor V Leiden, protrombina G20210A, deficiencia de proteína C, S o antitrombina III, o síndrome antifosfolípido) o eventos trombóticos (TVP o TEP) en familiares de primer grado. Historia familiar de otras enfermedades exclusivas, negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 60,
+      "nombre": "Amiloidosis_Cardiaca_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia documentada de infiltración amiloide en el miocardio. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente: amiloidosis cardíaca, amiloidosis AL con compromiso cardíaco, miocardiopatía amiloide, cardiopatía por amiloidosis, o hallazgos confirmatorios (resonancia cardíaca compatible con amiloidosis o biopsia endomiocárdica positiva para rojo Congo). Reglas de Exclusión y Omisión: *Exclusión de Compromiso Sistémico:* Registre \"No\" si el paciente tiene diagnóstico de amiloidosis sistémica (ej. Amiloidosis AL) pero se documenta explícitamente que el corazón está \"sin compromiso\" o \"libre de infiltración amiloide\" (compromiso puramente renal, neurológico, etc.). *Regla de Omisión Clínica:* Registre \"No\" ante la negación explícita del diagnóstico en el corazón o ante el silencio clínico absoluto sobre este tema",
+      "definicion_spec_referencia": "`Si` o `No`. Amiloidosis cardíaca, amiloidosis AL con compromiso cardíaco, miocardiopatía amiloide, resonancia compatible o biopsia endomiocárdica positiva para rojo Congo. Amiloidosis sistémica con corazón explícitamente libre de infiltración es `No`. Negación o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 61,
+      "nombre": "Hipertrofia_Ventricular_Izquierda",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de engrosamiento patológico de las paredes del ventrículo izquierdo, ya sea por diagnóstico explícito o por medición ecocardiográfica. Criterios de inclusión: Registre \"Si\" si se cumple al menos una de las siguientes vías: *Vía Clínica:* Diagnóstico explícito de hipertrofia ventricular izquierda (HVI), hipertrofia concéntrica, hipertrofia excéntrica o hipertrofia asimétrica. *Vía Ecocardiográfica:* Reporte ecocardiográfico donde el grosor de cualquier pared del ventrículo izquierdo (típicamente el Septum Interventricular [SIV] o la Pared Posterior [PP]) sea estrictamente mayor a 1.2 cm (> 1.2 cm) o mayor a 12 milímetros (> 12 mm). Reglas de Exclusión y Omisión: Registre \"No\" si el reporte describe explícitamente una \"geometría ventricular normal\", si las mediciones reportadas de SIV y PP son menores o iguales a 1.2 cm (≤ 12 mm), o si hay un silencio clínico absoluto sobre la estructura ventricular y no se dispone de ecocardiograma.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante diagnóstico de hipertrofia ventricular izquierda (HVI, concéntrica, excéntrica o asimétrica) o mediciones ecocardiográficas de pared (septum/SIV o pared posterior/PP) estrictamente mayores de 1.2 cm (o de 12 mm). Geometría ventricular normal, medidas menores o iguales a 1.2 cm (12 mm), negación, o silencio sin ecocardiograma: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 62,
+      "nombre": "Proteinuria_Presente",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Presencia de proteínas en la orina a niveles patológicos, documentada clínicamente o por laboratorios (previos al inicio del tratamiento). Criterios de inclusión: Registre \"Si\" si se cumple al menos una de las siguientes vías: *Vía Clínica:* Diagnóstico explícito de proteinuria, microalbuminuria, macroalbuminuria o nefropatía perdedora de proteínas. *Vía de Laboratorio:* Reporte en parcial de orina (urianálisis) con proteínas patológicas (ej. \"proteínas ++\", \"proteínas positivas\"), recolección de orina de 24 horas con valor > 150-300 mg/día, o un índice albúmina/creatinina elevado. Reglas de Exclusión y Omisión: Registre \"No\" si el reporte documenta explícitamente \"parcial de orina normal\" o \"negativo para proteínas\". Aplique la Regla de Omisión Clínica registrando \"No\" ante el silencio clínico absoluto (si no se menciona el diagnóstico y no hay laboratorios de orina reportados en el texto).",
+      "definicion_spec_referencia": "`Si` o `No`. Proteinuria, microalbuminuria, macroalbuminuria, proteínas patológicas en el parcial de orina, recolección de 24 horas mayor de 150-300 mg/día, o índice albúmina/creatinina elevado. Parcial normal, negativo para proteínas, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 63,
+      "nombre": "Dexametasona_Alta_Dosis",
+      "categoria": "Antecedentes y comorbilidades",
+      "lote": 2,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Uso de corticosteroides a dosis altas como parte del esquema oncológico actual (planeado o en curso) para el tratamiento del mieloma. Criterios de inclusión: Registre \"Si\" si se documenta explícitamente en el plan de tratamiento al menos una de las siguientes dosis: Dexametasona a dosis de 40 mg semanales (ej. \"Dexa 40 mg/semana\", \"pulsos semanales de 40 mg\"). Dosis acumulada proyectada mayor o igual a 160 mg por mes o por ciclo de tratamiento (≥ 160 mg). Reglas de Exclusión y Omisión: *Exclusión por Dosis Baja:* Registre \"No\" si se especifica que el paciente recibirá Dexametasona a una dosis inferior (ej. 20 mg semanales, o esquemas ajustados por fragilidad/edad). *Regla de Omisión Clínica:* Registre \"No\" si el esquema de tratamiento actual excluye la Dexametasona o si hay un silencio clínico absoluto sobre las dosis de los medicamentos propuestos.",
+      "definicion_spec_referencia": "`Si` o `No`. Dexametasona 40 mg semanales, o una dosis acumulada proyectada mayor o igual a 160 mg por mes o por ciclo. Una dosis menor, un esquema sin dexametasona, o silencio sobre las dosis: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 64,
+      "nombre": "Exposicion_Antraciclinas_Global",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Exposición a fármacos de la familia de las antraciclinas a lo largo de *toda la vida* del paciente (evaluación transversal que incluye antecedentes oncológicos y el plan de tratamiento actual). Criterios de inclusión: Registre \"Si\" si en cualquier sección del documento (antecedentes, revisión por sistemas, enfermedad actual o plan de manejo) se documenta el uso de: doxorrubicina (adriamicina), epirrubicina, daunorrubicina, idarrubicina, mitoxantrona, o esquemas que las contengan (AC, CHOP, FAC, FEC, ABVD). A diferencia de la variable HFA-ICOS previa, aquí NO importa si el uso es histórico o si el fármaco se acaba de formular para el cáncer actual. Regla de Omisión Clínica: Registre \"No\" si el paciente es completamente virgen a tratamiento oncológico (*naive*), si todos los esquemas (pasados y actuales) son libres de antraciclinas, o ante el silencio clínico absoluto sobre el uso de estos fármacos a lo largo del texto.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante uso en cualquier momento (pasado, antecedentes o plan de tratamiento actual) de antraciclinas (doxorrubicina, epirrubicina, daunorrubicina, idarrubicina, mitoxantrona) o esquemas AC, CHOP, FAC, FEC o ABVD. Paciente naive, esquemas libres de antraciclinas, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 65,
+      "nombre": "Dosis_Acumulada_Antraciclina",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "decimal",
+      "valores_permitidos": [
+        "No_Disponible"
+      ],
+      "formato": "Valor numérico positivo (mg/m²) o \"No_Disponible\"",
+      "definicion": "Unidad de medida: mg/m² (miligramos por metro cuadrado de superficie corporal). Definición operativa: Valor numérico exacto de la dosis total acumulada de antraciclina que ha recibido el paciente a lo largo de todo su tratamiento. Criterios de inclusión: Registre únicamente la cifra numérica explícita (ej. 240) si en los resúmenes oncológicos, notas de evolución o planes de quimioterapia se documenta textualmente el total acumulado. Reglas de Exclusión y Omisión (Prohibición de Cálculo - CRÍTICO): El extractor tiene estrictamente prohibido intentar deducir o calcular la dosis acumulada (ej. está prohibido multiplicar los miligramos del ciclo actual por el número de ciclos previos). Si el médico tratante no dejó el valor total sumado y explícitamente escrito en el texto, registre obligatoriamente \"No_Disponible\".",
+      "definicion_spec_referencia": "Numérica, mg/m². Positivo o `No_Disponible`. Solo la cifra total escrita. Queda prohibido multiplicar la dosis de un ciclo por el número de ciclos.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 66,
+      "nombre": "Exposicion_Terapia_AntiHER2",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Exposición a terapia oncológica dirigida anti-HER2 a lo largo de *toda la vida* del paciente (evaluación transversal que incluye antecedentes y el plan de tratamiento actual). Criterios de inclusión: Registre \"Si\" si en cualquier sección del documento se documenta el grupo farmacológico o el uso específico de: Trastuzumab (Herceptin), Pertuzumab (Perjeta), Trastuzumab emtansina (T-DM1), Trastuzumab deruxtecan (T-DXd / Enhertu), Lapatinib o Tucatinib. Al igual que con la exposición global a antraciclinas, aquí NO importa si es un tratamiento histórico o el esquema actual. Regla de Omisión Clínica: Registre \"No\" si el texto documenta explícitamente un perfil inmunohistoquímico \"HER2 negativo\" o \"HER2 0\", si se detallan los esquemas oncológicos (pasados o presentes) sin incluir estos fármacos, o ante el silencio clínico absoluto sobre terapias anti-HER2.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante uso en cualquier momento (pasado, antecedentes o plan de tratamiento actual) de terapia anti-HER2 (trastuzumab, pertuzumab, T-DM1, T-DXd, lapatinib o tucatinib). Perfil HER2 negativo o HER2 0, esquemas libres de estos fármacos, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 67,
+      "nombre": "Terapia_Inhibidores_VEGF",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Exposición a medicamentos que bloquean la vía del factor de crecimiento endotelial vascular (VEGF) a lo largo de *toda la vida* médica del paciente (revisión transversal). Criterios de inclusión: Registre \"Si\" si en cualquier sección del documento (antecedentes, enfermedad actual o plan de tratamiento) se documenta el uso de: *Anticuerpos monoclonales anti-VEGF:* Bevacizumab (Avastin), Ramucirumab, Ziv-aflibercept. *Inhibidores de Tirosina Quinasa (TKI) anti-VEGF:* Sunitinib, Sorafenib, Pazopanib, Axitinib, Lenvatinib, Cabozantinib, Regorafenib. Regla de Omisión Clínica: Registre \"No\" si se detallan los esquemas oncológicos pasados o presentes y ninguno corresponde a esta familia farmacológica antiangiogénica, o si existe un silencio clínico absoluto sobre su uso.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante uso en cualquier momento (pasado, antecedentes o plan de tratamiento actual) de anti-VEGF (bevacizumab, ramucirumab, ziv-aflibercept) o TKI anti-VEGF (sunitinib, sorafenib, pazopanib, axitinib, lenvatinib, cabozantinib o regorafenib). Esquemas oncológicos libres de esta familia, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 68,
+      "nombre": "Terapia_Inhibidores_Proteasoma",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Exposición a medicamentos de la familia de los inhibidores del proteasoma a lo largo de *toda la vida* médica del paciente (revisión transversal). Criterios de inclusión: Registre \"Si\" si en cualquier sección del documento (antecedentes oncológicos, enfermedad actual o plan de tratamiento) se documenta el uso de: Bortezomib (Velcade), Carfilzomib (Kyprolis) o Ixazomib (Ninlaro). Al igual que en las variables de exposición global previas, no importa si el uso es histórico o actual. Regla de Omisión Clínica: Registre \"No\" si se detallan los esquemas oncológicos (pasados o presentes) sin incluir esta familia farmacológica, o si existe un silencio clínico absoluto sobre la exposición a terapias contra el mieloma.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante uso en cualquier momento (pasado, antecedentes o plan de tratamiento actual) de inhibidores del proteasoma (bortezomib, carfilzomib o ixazomib). Esquemas oncológicos libres de esta familia, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 69,
+      "nombre": "Terapia_Inhibidores_ICI",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Exposición a medicamentos inhibidores de puntos de control inmunitario (Immune Checkpoint Inhibitors - ICI), comúnmente englobados bajo el término de *inmunoterapia*, a lo largo de *toda la vida* médica del paciente (revisión transversal). Criterios de inclusión: Registre \"Si\" si en cualquier sección del documento (antecedentes, enfermedad actual o plan de tratamiento) se documenta el uso explícito de la palabra \"inmunoterapia\" o fármacos contra PD-1, PD-L1 o CTLA-4: Pembrolizumab (Keytruda), Nivolumab (Opdivo), Ipilimumab (Yervoy), Atezolizumab (Tecentriq), Durvalumab (Imfinzi), Avelumab, Cemiplimab o Tremelimumab. Reglas de Exclusión y Omisión: Registre \"No\" si se documenta que el paciente recibe *exclusivamente* quimioterapia citotóxica tradicional u otras terapias dirigidas (sin componente de inmunoterapia). Aplique la Regla de Omisión Clínica registrando \"No\" ante el silencio clínico absoluto sobre el uso de estos fármacos.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante uso en cualquier momento (pasado, antecedentes o plan de tratamiento actual) del término \"inmunoterapia\" o fármacos ICI (pembrolizumab, nivolumab, ipilimumab, atezolizumab, durvalumab, avelumab, cemiplimab o tremelimumab). Quimioterapia citotóxica exclusiva, esquemas de otra familia, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 70,
+      "nombre": "Terapia_Inhibidores_RAF_MEK",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Exposición a medicamentos inhibidores de las quinasas BRAF o MEK a lo largo de *toda la vida* médica del paciente (revisión transversal). Criterios de inclusión: Registre \"Si\" si en cualquier sección del documento (antecedentes oncológicos, enfermedad actual o plan de manejo) se documenta el término \"inhibidores RAF/MEK\" o el uso de fármacos específicos, ya sea en monoterapia o en terapia combinada (doble bloqueo): Dabrafenib (Tafinlar), Trametinib (Mekinist), Vemurafenib (Zelboraf), Cobimetinib (Cotellic), Encorafenib (Braftovi) o Binimetinib (Mektovi). Regla de Omisión Clínica: Registre \"No\" si los esquemas oncológicos detallados en la historia pertenecen exclusivamente a otras familias farmacológicas, o ante el silencio clínico absoluto sobre el uso de estas terapias.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante uso en cualquier momento (pasado, antecedentes o plan de tratamiento actual) de inhibidores RAF/MEK, en monoterapia o doble bloqueo (dabrafenib, trametinib, vemurafenib, cobimetinib, encorafenib o binimetinib). Esquemas de otra familia, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 71,
+      "nombre": "Terapia_Inhibidores_BCR_ABL",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Exposición a inhibidores de la tirosina quinasa (TKI) dirigidos contra la mutación BCR-ABL (cromosoma Filadelfia) a lo largo de *toda la vida* médica del paciente (revisión transversal). Criterios de inclusión: Registre \"Si\" si en cualquier sección del documento (antecedentes hematológicos, enfermedad actual o plan de tratamiento) se documenta el uso explícito de: Imatinib (Gleevec/Glivec), Dasatinib (Sprycel), Nilotinib (Tasigna), Bosutinib (Bosulif), Ponatinib (Iclusig) o Asciminib (Scemblix). Regla de Omisión Clínica: Registre \"No\" si los esquemas terapéuticos detallados pertenecen exclusivamente a otras familias farmacológicas (ej. quimioterapia convencional), o si existe un silencio clínico absoluto sobre el uso de estos inhibidores BCR-ABL.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante uso en cualquier momento (pasado, antecedentes o plan de tratamiento actual) de TKI anti BCR-ABL (imatinib, dasatinib, nilotinib, bosutinib, ponatinib o asciminib). Esquemas de otra familia farmacológica, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 72,
+      "nombre": "Terapia_Alquilantes_Platino",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Exposición a fármacos antineoplásicos basados en complejos de platino a lo largo de *toda la vida* médica del paciente (revisión transversal). Criterios de inclusión: Registre \"Si\" si en cualquier sección del documento (antecedentes oncológicos, enfermedad actual o plan de tratamiento) se documenta el uso explícito de: Cisplatino, Carboplatino u Oxaliplatino (Eloxatin). Regla de Omisión Clínica: Registre \"No\" si los esquemas terapéuticos detallados en la historia clínica excluyen los complejos de platino (pertenecen a otras familias), o si existe un silencio clínico absoluto respecto a su uso en el historial del paciente",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante uso en cualquier momento (pasado, antecedentes o plan de tratamiento actual) de complejos de platino (cisplatino, carboplatino u oxaliplatino). Esquemas de otra familia farmacológica, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 73,
+      "nombre": "Terapia_Antimetabolitos_Pirimidinas",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Exposición a fármacos antimetabolitos clasificados como análogos de bases pirimidínicas a lo largo de *toda la vida* médica del paciente (revisión transversal). Criterios de inclusión: Registre \"Si\" si en cualquier sección del documento (antecedentes oncológicos, enfermedad actual o plan de tratamiento) se documenta el uso explícito de: Fluorouracilo (5-fluorouracilo o 5-FU), Capecitabina (Xeloda), Gemcitabina (Gemzar), Citarabina (Ara-C), Azacitidina (Vidaza), Decitabina, Tegafur o Trifluridina. Regla de Omisión Clínica: Registre \"No\" si no hay evidencia documental del uso de esta familia farmacológica en los esquemas de quimioterapia detallados del paciente (pertenecen a otras familias), o ante el silencio clínico absoluto sobre su uso.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante uso en cualquier momento (pasado, antecedentes o plan de tratamiento actual) de antimetabolitos o pirimidinas (fluorouracilo, 5-FU, capecitabina, gemcitabina, citarabina, azacitidina, decitabina, tegafur o trifluridina). Esquemas de otra familia farmacológica, o silencio absoluto: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 74,
+      "nombre": "Terapia_Inhibidores_Mitosis_Taxanos",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Indica la exposición histórica o actual a inhibidores de la mitosis que inducen la polimerización anómala de las tubulinas, correspondientes al grupo de los taxanos. Criterios de inclusión: El extractor debe registrar \"Si\" en caso de documentarse el uso de paclitaxel, docetaxel o cabazitaxel. Regla de Omisión Clínica: Registre \"No\" si los esquemas oncológicos (pasados o vigentes) no incluyen taxanos, o si hay un silencio clínico absoluto.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante uso en cualquier momento (pasado, antecedentes o plan de tratamiento actual) de inhibidores de la mitosis tipo taxanos (paclitaxel, docetaxel o cabazitaxel). Esquemas oncológicos de otra familia, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 75,
+      "nombre": "Terapia_Inhibidores_Mitosis_Vinca",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Indica la exposición histórica o actual a inhibidores de la mitosis que inhiben la polimerización de los microtúbulos, correspondientes a los alcaloides de la vinca. Criterios de inclusión: El extractor registrará \"Si\" si se documenta el uso de vinblastina, vincristina, vindesina, vinflunina o vinorelbina. Regla de Omisión Clínica: Registre \"No\" si la familia de los alcaloides de la vinca no figura en los antecedentes oncológicos ni en el esquema actual, o si hay un silencio clínico absoluto.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante uso en cualquier momento (pasado, antecedentes o plan de tratamiento actual) de inhibidores de la mitosis tipo alcaloides de la vinca (vinblastina, vincristina, vindesina, vinflunina o vinorelbina). Esquemas oncológicos de otra familia, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 76,
+      "nombre": "Terapia_Hormonal_Global",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Indica la exposición histórica o actual a terapia hormonal antineoplásica, dada la amplitud metabólica y cardiovascular de este grupo (evaluación transversal). Criterios de inclusión: El extractor debe registrar \"Si\" al documentarse el uso de al menos una de las siguientes clases farmacológicas: Antiandrógenos (ej. bicalutamida, enzalutamida, apalutamida, abiraterona); Antiestrógenos o SERM (ej. tamoxifeno, raloxifeno, toremifeno); Inhibidores de la aromatasa (ej. anastrozol, letrozol, exemestano); o Análogos/antagonistas de GnRH (ej. goserelina, leuprorelina, triptorelina, degarelix). Regla de Omisión Clínica: Registre \"No\" si se detallan los esquemas oncológicos sin incluir ningún agente de bloqueo hormonal, o si existe un silencio clínico absoluto respecto a su uso.",
+      "definicion_spec_referencia": "`Si` o `No`. `Si` ante uso en cualquier momento (pasado, antecedentes o plan de tratamiento actual) de terapia hormonal antineoplásica, incluidos antiandrógenos (bicalutamida, enzalutamida, apalutamida, abiraterona), antiestrógenos (tamoxifeno, raloxifeno, toremifeno), inhibidores de la aromatasa (anastrozol, letrozol, exemestano) o análogos y antagonistas de GnRH (goserelina, leuprorelina, triptorelina, degarelix). Esquemas oncológicos sin bloqueo hormonal, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 77,
+      "nombre": "Terapia_IECA_ARAII_ARNI",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Indica el uso activo de inhibidores de la enzima convertidora de angiotensina (IECA), antagonistas del receptor de angiotensina II (ARA-II) o inhibidores del receptor de angiotensina y neprilisina (ARNI) al momento de la consulta índice. Criterios de inclusión: El extractor debe revisar la lista de medicamentos actuales, conciliación medicamentosa o plan de manejo y registrar \"Si\" si se documenta explícitamente la formulación vigente de fármacos que bloquean este eje, tales como Enalapril, Captopril, Ramipril, Losartán, Valsartán, Irbesartán, Candesartán o Sacubitrilo/Valsartán. Regla de Temporalidad Estricta: Si el texto indica que el paciente usó IECA/ARA-II en el pasado pero el medicamento fue suspendido (por ejemplo, por hipotensión, hiperkalemia o falla renal aguda), el extractor tiene estrictamente prohibido marcar esta variable como activa y debe registrar \"No\". Regla de Omisión Clínica: Registre \"No\" si la familia farmacológica no figura en el esquema terapéutico vigente del paciente, o si existe un silencio clínico absoluto sobre la medicación actual en la historia.",
+      "definicion_spec_referencia": "`Si` o `No`. Uso vigente de enalapril, captopril, ramipril, losartán, valsartán, irbesartán, candesartán o sacubitrilo/valsartán. Suspendido: `No`. Ausente o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 78,
+      "nombre": "Terapia_Betabloqueantes",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Indica el uso activo de fármacos betabloqueadores al momento de la consulta índice. Criterios de inclusión: El extractor debe examinar la lista de prescripciones activas, la conciliación de medicamentos o el plan de tratamiento actual, y registrar \"Si\" si detecta la formulación vigente de fármacos antagonistas de los receptores beta-adrenérgicos, tales como Carvedilol, Bisoprolol, Metoprolol (en sus formas de succinato o tartrato), Nebivolol, Atenolol o Propranolol. Regla de Temporalidad Estricta: Si el texto indica que el paciente usó betabloqueadores en el pasado pero el medicamento fue suspendido (por ejemplo, por bradicardia, bloqueo auriculoventricular, hipotensión o fatiga), el extractor tiene estrictamente prohibido marcar esta variable como activa y debe registrar \"No\". Regla de Omisión Clínica: Registre \"No\" si la familia farmacológica no figura en el esquema terapéutico vigente del paciente, o si existe un silencio clínico absoluto sobre la medicación actual.",
+      "definicion_spec_referencia": "`Si` o `No`. Uso vigente de carvedilol, bisoprolol, metoprolol, nebivolol, atenolol o propranolol. Suspendido: `No`. Ausente o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 79,
+      "nombre": "Terapia_Estatinas",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Indica el uso activo de estatinas al momento de la consulta índice. Criterios de inclusión: El extractor debe revisar la historia clínica, la conciliación medicamentosa o la lista de medicamentos vigentes, y registrar \"Si\" al detectar la formulación actual de inhibidores de la HMG-CoA reductasa, tales como Atorvastatina, Rosuvastatina, Simvastatina, Pravastatina, Pitavastatina o Lovastatina. Regla de Temporalidad Estricta: El uso debe estar vigente. Si en el historial se documenta que el paciente tomó estatinas en el pasado pero fueron suspendidas (por ejemplo, debido a miopatía severa, rabdomiólisis o hepatotoxicidad), el extractor tiene estrictamente prohibido marcarlas como activas y debe registrar \"No\". Regla de Omisión Clínica: Registre \"No\" si no figuran estatinas en el esquema terapéutico actual del paciente, o si existe un silencio clínico absoluto sobre su uso.",
+      "definicion_spec_referencia": "`Si` o `No`. Uso vigente de atorvastatina, rosuvastatina, simvastatina, pravastatina, pitavastatina o lovastatina. Suspendido: `No`. Ausente o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 80,
+      "nombre": "Terapia_iSGLT2",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Indica el uso activo de inhibidores del cotransportador sodio-glucosa tipo 2 (iSGLT2) al momento de la consulta índice. Criterios de inclusión: El extractor debe examinar la lista de prescripciones activas, la conciliación medicamentosa o el plan de manejo vigente, y registrar \"Si\" si documenta explícitamente la formulación actual de fármacos de esta familia, tales como Empagliflozina, Dapagliflozina, Canagliflozina o Ertugliflozina. Regla de Temporalidad Estricta: El uso de la medicación debe estar vigente. Si en el historial se evidencia que el paciente usó un iSGLT2 en el pasado pero fue suspendido (por ejemplo, debido a infecciones urinarias recurrentes, candidiasis severa o cetoacidosis euglucémica), el extractor tiene estrictamente prohibido marcarlo como activo y debe registrar \"No\". Regla de Omisión Clínica: Registre \"No\" si la familia de los iSGLT2 no figura en el esquema terapéutico actual del paciente, o si existe un silencio clínico absoluto sobre su uso.",
+      "definicion_spec_referencia": "`Si` o `No`. Uso vigente de empagliflozina, dapagliflozina, canagliflozina o ertugliflozina. Suspendido: `No`. Ausente o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 81,
+      "nombre": "Terapia_Antagonistas_Mineralocorticoides",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Indica el uso activo de antagonistas del receptor de mineralocorticoides (ARM) al momento de la consulta índice. Criterios de inclusión: El extractor debe revisar la lista de medicamentos actuales, la conciliación medicamentosa o el plan de manejo vigente, y registrar \"Si\" si documenta explícitamente la formulación actual de fármacos de esta familia, tales como Espironolactona, Eplerenona o Finerenona. Regla de Temporalidad Estricta: El uso de la medicación debe estar vigente. Si en el historial se evidencia que el paciente usó un ARM en el pasado pero fue suspendido (por ejemplo, debido a hiperkalemia severa, deterioro agudo de la función renal o ginecomastia dolorosa), el extractor tiene estrictamente prohibido marcarlo como activo y debe registrar \"No\". Regla de Omisión Clínica: Registre \"No\" si la familia de los ARM no figura en el esquema terapéutico actual del paciente, o si existe un silencio clínico absoluto sobre su uso.",
+      "definicion_spec_referencia": "`Si` o `No`. Uso vigente de espironolactona, eplerenona o finerenona. Suspendido: `No`. Ausente o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    },
+    {
+      "n": 82,
+      "nombre": "Modificacion_Tratamiento_Cancer",
+      "categoria": "Farmacología y tratamiento",
+      "lote": 3,
+      "tipo": "binaria",
+      "valores_permitidos": [
+        "Si",
+        "No"
+      ],
+      "formato": "\"Si\", \"No\"",
+      "definicion": "Definición operativa: Indica si ha existido un retraso, reducción de dosis, o suspensión temporal o definitiva de la terapia antineoplásica motivada exclusivamente por una complicación o riesgo cardiovascular. Criterios de inclusión: El extractor debe rastrear las notas de evolución y registrar \"Si\" al encontrar justificaciones explícitas como \"suspensión de ciclo por caída de FEVI\", \"retraso de quimioterapia por arritmia\", \"reducción de dosis por cardiotoxicidad\", \"interrupción de inmunoterapia por sospecha de miocarditis\" o \"contraindicación cardiológica para continuar esquema\". Regla de Exclusión Estricta (Causa No Cardiovascular): Si el tratamiento oncológico fue suspendido, retrasado o modificado por toxicidad hematológica (ej. neutropenia severa), nefrotoxicidad, infecciones, progresión de la enfermedad o decisión del paciente, el extractor tiene estrictamente prohibido marcar esta variable como positiva y debe registrar \"No\". Regla de Omisión Clínica: Registre \"No\" si el paciente continúa con su esquema de quimioterapia/radioterapia en los tiempos y dosis exactos planeados, o si existe un silencio clínico absoluto sobre interrupciones en el historial.",
+      "definicion_spec_referencia": "`Si` o `No`. Retraso, reducción o suspensión de la terapia antineoplásica motivada solo por complicación o riesgo cardiovascular, incluida la contraindicación cardiológica para continuar. Neutropenia, nefrotoxicidad, infección, progresión o decisión del paciente es `No`. Esquema en los tiempos planeados, o silencio: `No`.",
+      "la_extrae_el_modelo": true
+    }
+  ]
+}

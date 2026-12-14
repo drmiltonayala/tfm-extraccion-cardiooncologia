@@ -1,0 +1,211 @@
+# Configuración del benchmark de extracción (TFM Fase 1)
+# Rutas relativas a la carpeta tfm_benchmark. En Windows también sirven rutas como
+# "G:/Mi unidad/.../Notas_texto_benchmark".
+
+rutas:
+  esquema: insumos/esquema_82_variables.json
+  prompt: insumos/prompt_v1.1.md
+  prompt_control: insumos/prompt_v1.1_control.md   # sin estrategia ni evidencia (corrida de control)
+  notas: insumos/notas            # una nota por archivo: <ID>.txt
+  salidas: salidas                # respuestas por modelo, nota y lote
+  registro: salidas/registro_llamadas.jsonl
+  resultados: resultados          # bases consolidadas por modelo
+
+corrida:
+  reintentos_json_invalido: 2     # solo se reintenta si la respuesta no es un JSON válido
+  pausa_entre_llamadas_s: 0.5
+  timeout_s: 600
+  # Para el piloto: lista de IDs de nota. Vacía = las 50.
+  # piloto: 5 notas fuera de la submuestra de 10, una por tipo de cáncer o subtipo, incluida la más larga
+  notas_piloto: [31488, 123456, 32102, 32354, 31312]
+  # control: las mismas 10 notas de la submuestra de estrategias, con un modelo local y uno
+  # comercial, para medir si pedir estrategia y evidencia cambia el rendimiento
+  notas_control: [31590, 31356, 31247, 30972, 31988, 31213, 30741, 31109, 31283, 30717]
+
+# Precios en USD por millón de tokens (entrada / salida), consultados el 2026-12-11.
+# Sirven solo para estimar el costo en el registro. Los locales cuestan 0.
+#
+# Parámetros:
+#  - temperatura: 0 en todos. Si un modelo no la acepta, ponga null y quedará registrado.
+#  - parametros_extra: se envían tal cual a la API (por ejemplo el nivel de razonamiento).
+#    Si una API rechaza un parámetro, se cambia aquí sin tocar el código.
+
+# Etapas: se corre de lo más barato a lo más caro y se revisa el gasto y los problemas
+# técnicos antes de pasar a la siguiente.
+#   0 = locales (0 USD)   1 = comerciales ligeros (~3 USD)
+#   2 = comerciales medios (~28 USD)   3 = comerciales altos (~80 USD)
+modelos:
+
+  # ---------- Locales (Ollama, en el PC del investigador) ----------
+  - id: ollama_llama3_8b
+    etapa: 0
+    proveedor: ollama
+    modelo: llama3:8b
+    nivel: linea_base
+    temperatura: 0
+    activo: false                   # NO APTO: ventana de 8.192 tokens; Ollama recorta el prompt (piloto 2026-12-12)
+    parametros_extra: {}
+  - id: ollama_llama3.1_8b
+    etapa: 0
+    proveedor: ollama
+    modelo: llama3.1:8b
+    nivel: linea_base
+    temperatura: 0
+    parametros_extra: {}            # reemplaza a llama3:8b: misma familia y tamaño, ventana de 128.000 tokens
+  - id: ollama_qwen3.5_9b
+    etapa: 0
+    proveedor: ollama
+    modelo: qwen3.5:9b
+    nivel: local_pequeno
+    temperatura: 0
+    parametros_extra: {think: false}
+  - id: ollama_gemma4_12b
+    etapa: 0
+    proveedor: ollama
+    modelo: gemma4:12b
+    nivel: local_pequeno
+    temperatura: 0
+    parametros_extra: {think: false}
+  - id: ollama_qwen2.5_14b
+    etapa: 0
+    proveedor: ollama
+    modelo: qwen2.5:14b-instruct-q4_K_M
+    nivel: local_mediano
+    temperatura: 0
+    parametros_extra: {}            # referencia de los trabajos de los módulos 3 y 4; sin modo de razonamiento
+  - id: ollama_gemma4_26b_a4b
+    etapa: 0
+    proveedor: ollama
+    modelo: gemma4:26b-a4b-it-qat
+    nivel: local_mediano
+    temperatura: 0
+    parametros_extra: {think: false}
+  - id: ollama_medgemma_27b
+    etapa: 0
+    proveedor: ollama
+    modelo: medgemma:27b
+    nivel: local_medico
+    temperatura: 0
+    activo: false                   # opcional: denso de 17 GB, lento con 16 GB de VRAM
+    parametros_extra: {}
+
+  # ---------- Anthropic (Claude) ----------
+  - id: claude_opus_5.5
+    etapa: 3
+    proveedor: anthropic
+    modelo: claude-opus-5-5
+    nivel: alto
+    temperatura: null               # la API rechaza temperature: "deprecated for this model" (piloto 2026-12-12)
+    precio: [4.00, 20.00]
+    parametros_extra: {}
+  - id: claude_sonnet_5.5
+    etapa: 2
+    proveedor: anthropic
+    modelo: claude-sonnet-5-5
+    nivel: medio
+    temperatura: null               # la API rechaza temperature: "deprecated for this model" (piloto 2026-12-12)
+    precio: [2.00, 10.00]
+    parametros_extra: {}
+  - id: claude_haiku_5.5
+    etapa: 1
+    proveedor: anthropic
+    modelo: claude-haiku-5-5
+    nivel: ligero
+    temperatura: null               # la API rechaza temperature: "deprecated for this model" (piloto 2026-12-12)
+    precio: [0.10, 0.50]
+    parametros_extra: {}
+
+  # ---------- Google (Gemini) ----------
+  - id: gemini_4_carbon
+    etapa: 3
+    proveedor: google
+    modelo: gemini-4-carbon
+    nivel: alto
+    temperatura: 0
+    precio: [4.00, 20.00]
+    parametros_extra: {}            # p. ej. {thinkingConfig: {thinkingLevel: low}}
+  - id: gemini_4_hydrogen
+    etapa: 2
+    proveedor: google
+    modelo: gemini-4-hydrogen
+    nivel: medio
+    temperatura: 0
+    precio: [1.50, 7.50]
+    parametros_extra: {}
+  - id: gemini_3.5_flash_lite
+    etapa: 1
+    proveedor: google
+    modelo: gemini-3.5-flash-lite
+    nivel: ligero
+    temperatura: 0
+    precio: [0.30, 2.50]
+    parametros_extra: {}
+
+  # ---------- OpenAI (ChatGPT) ----------
+  - id: openai_gpt6.3_astra
+    etapa: 3
+    proveedor: openai
+    modelo: gpt-6.3-astra
+    nivel: alto
+    temperatura: null               # los modelos de razonamiento de OpenAI suelen rechazar temperature
+    precio: [8.00, 40.00]
+    parametros_extra: {reasoning: {effort: low}}
+  - id: openai_gpt6.2_sol
+    etapa: 2
+    proveedor: openai
+    modelo: gpt-6.2-sol
+    nivel: medio
+    temperatura: null
+    precio: [2.00, 10.00]
+    parametros_extra: {reasoning: {effort: low}}
+  - id: openai_gpt6_luna
+    etapa: 1
+    proveedor: openai
+    modelo: gpt-6-luna
+    nivel: ligero
+    temperatura: null
+    precio: [0.10, 0.50]
+    parametros_extra: {reasoning: {effort: low}}
+
+  # ---------- Sensibilidad al razonamiento (decidido el 2026-12-13) ----------
+  # Los mismos modelos de OpenAI sin fijar el esfuerzo de razonamiento (usan el valor por
+  # defecto del proveedor), como corren Claude y Gemini. No forman parte del benchmark
+  # principal: activo: false para que nunca entren en una corrida sin --modelos.
+  # Uso: luna y sol con las 50 notas; astra solo en las 10 notas de corrida.notas_control.
+  - id: openai_gpt6_luna_razdef
+    etapa: 9
+    activo: false
+    proveedor: openai
+    modelo: gpt-6-luna
+    nivel: ligero
+    temperatura: null
+    precio: [0.10, 0.50]
+    parametros_extra: {}
+  - id: openai_gpt6.2_sol_razdef
+    etapa: 9
+    activo: false
+    proveedor: openai
+    modelo: gpt-6.2-sol
+    nivel: medio
+    temperatura: null
+    precio: [2.00, 10.00]
+    parametros_extra: {}
+  - id: openai_gpt6.3_astra_razdef
+    etapa: 9
+    activo: false
+    proveedor: openai
+    modelo: gpt-6.3-astra
+    nivel: alto
+    temperatura: null
+    precio: [8.00, 40.00]
+    parametros_extra: {}
+
+  # ---------- Prueba sin costo ----------
+  - id: simulado
+    etapa: 0
+    proveedor: simulado
+    modelo: simulado
+    nivel: prueba
+    temperatura: 0
+    activo: false
+    parametros_extra: {}
